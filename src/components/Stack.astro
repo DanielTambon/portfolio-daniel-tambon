@@ -1,0 +1,161 @@
+---
+import Icon from './Icon.astro';
+import { icons, type IconDef } from '../data/icons';
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const { stack, river } = site;
+const s = site.section('stack');
+---
+
+<section class="section stack" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="jp">{s.jp}</span>
+      <span class="label">{s.label}</span>
+      <span class="label sec-head__aside">{t.ui.stack.aside}</span>
+    </header>
+  </div>
+
+  <div class="river" aria-hidden="true">
+    {
+      river.map((line, i) => (
+        <div class="river__line" data-river={i % 2 === 0 ? -1 : 1}>
+          {[...line, ...line, ...line].map((word, j) => (
+            <span class:list={['display', j % 2 === 1 && 'river__alt']}>
+              {word}
+              <b />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="wrap">
+    <ul class="stack__grid">
+      {
+        stack.map((g, i) => (
+          <li class="stack__cell" data-rv="up">
+            <article class="stack__card spot" data-tilt>
+              <header class="stack__head">
+                <span class="mono stack__idx">0{i + 1}</span>
+                <h3 class="stack__group">{g.group}</h3>
+                <span class="jp stack__jp" title={g.mark}>
+                  {g.jp}
+                </span>
+              </header>
+              <ul class="stack__tools">
+                {g.items.map((it, j) => (
+                  <li class="tool" style={`--k:${j};${(icons[it.icon] as IconDef).hex ? `--hue:${(icons[it.icon] as IconDef).hex}` : ''}`}>
+                    <span class="tool__icon">
+                      <Icon name={it.icon} size={26} />
+                    </span>
+                    <span class="tool__name">{it.name}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="mono stack__foot">{g.mark}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stack { overflow: hidden; }
+  .river { display: grid; gap: 0.1em; margin: 0 0 clamp(70px, 12vh, 140px); }
+  .river__line { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
+  .river__line:nth-child(2) { margin-left: -30vw; }
+  .river span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding-right: 0.35em;
+    font-size: var(--fs-xl);
+    line-height: 1.05;
+    color: var(--bone);
+  }
+  .river .river__alt { font-style: italic; color: transparent; -webkit-text-stroke: 1px rgba(var(--fg), 0.45); }
+  .river b { width: 0.14em; height: 0.14em; background: var(--shu); transform: rotate(45deg); flex: none; }
+
+  /* bento: 3 cards em cima, 2 embaixo */
+  .stack__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .stack__cell { grid-column: span 2; perspective: 1000px; }
+  .stack__cell:nth-child(n + 4) { grid-column: span 3; }
+
+  .stack__card {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 22px;
+    padding: clamp(20px, 2vw, 28px);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(var(--fg), 0.035), rgba(var(--fg), 0.008));
+    transition: box-shadow 0.8s var(--ease-out);
+  }
+  .stack__card:hover { box-shadow: 0 30px 70px var(--shadow); }
+  .stack__head { display: flex; align-items: baseline; gap: 12px; }
+  .stack__idx { color: var(--shu); }
+  .stack__group { font-size: var(--fs-small); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+  .stack__jp { margin-left: auto; font-size: 30px; line-height: 1; color: rgba(217, 69, 43, 0.55); transition: color 0.5s; }
+  .stack__card:hover .stack__jp { color: var(--shu); }
+  .stack__foot { color: var(--muted); }
+
+  .stack__tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; align-content: start; }
+  .tool {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 16px 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--bone-dim);
+    transition: border-color 0.4s, background 0.4s, color 0.4s, transform 0.5s var(--ease-out);
+  }
+  .tool__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    background: rgba(var(--bg), 0.5);
+    transition: border-color 0.4s, box-shadow 0.5s;
+  }
+  .tool__icon :global(.icon) { transition: color 0.4s, transform 0.6s var(--ease-out), filter 0.4s; }
+  .tool__name { font-size: 13px; text-align: center; line-height: 1.2; }
+  .tool:hover { color: var(--bone); background: rgba(var(--fg), 0.03); border-color: var(--line-soft); transform: translateY(-4px); }
+  .tool:hover .tool__icon {
+    border-color: color-mix(in srgb, var(--hue, var(--lantern)) 55%, transparent);
+    box-shadow: 0 0 24px -4px color-mix(in srgb, var(--hue, var(--lantern)) 60%, transparent);
+  }
+  .tool:hover :global(.icon) {
+    color: var(--brand, var(--lantern));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand, var(--lantern)) 60%, transparent));
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  /* ícones acendem em sequência quando o card entra na tela */
+  :global(.js:not(.no-motion)) .stack__cell .tool { opacity: 0; transform: translateY(12px); }
+  :global(.js:not(.no-motion)) .stack__cell.rv-in .tool {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s var(--ease-out) calc(0.25s + var(--k) * 0.06s), transform 0.7s var(--ease-out) calc(0.25s + var(--k) * 0.06s), border-color 0.4s, background 0.4s, color 0.4s;
+  }
+  :global(.js:not(.no-motion)) .stack__cell.rv-in .tool:hover { transform: translateY(-4px); transition-delay: 0s; }
+
+  @media (max-width: 1100px) {
+    .stack__grid { grid-template-columns: 1fr 1fr; }
+    .stack__cell, .stack__cell:nth-child(n + 4) { grid-column: span 1; }
+    .stack__cell:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .stack__grid { grid-template-columns: 1fr; }
+    .stack__cell:last-child { grid-column: auto; }
+    .stack__tools { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+  }
+</style>
