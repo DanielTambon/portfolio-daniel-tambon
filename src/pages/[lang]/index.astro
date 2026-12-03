@@ -1,0 +1,10 @@
+---
+import Home from '../../components/Home.astro';
+import { locales, defaultLocale } from '../../i18n/config';
+
+export function getStaticPaths() {
+  return locales.filter((l) => l !== defaultLocale).map((lang) => ({ params: { lang } }));
+}
+---
+
+<Home />
