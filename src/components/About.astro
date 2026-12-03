@@ -1,0 +1,185 @@
+---
+import { Image } from 'astro:assets';
+import Hanko from './Hanko.astro';
+import Gate from './Gate.astro';
+import photo from '../assets/img/daniel.jpg';
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const { profile, why } = site;
+const s = site.section('sobre');
+---
+
+<section class="about" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <Gate video="/media/portao.mp4" poster="/media/portao-start.webp" jp={t.ui.gateAbout.jp} caption={t.ui.gateAbout.caption} index="01">
+    <div class="wrap about__gate">
+      <p class="label about__gate-label"><span class="jp">{s.jp}</span> {s.label} · {t.ui.gateAbout.aside}</p>
+      <h2 class="display about__manifesto" data-words="gate">{profile.manifesto}</h2>
+    </div>
+  </Gate>
+
+  <div class="section about__body">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="jp">{s.jp}</span>
+        <span class="label">{s.label}</span>
+        <span class="label sec-head__aside">{t.ui.about.aside}</span>
+      </header>
+
+      <div class="about__person">
+        <figure class="about__photo" data-ink>
+          <Image src={photo} alt={t.ui.about.photoAlt} widths={[480, 820]} sizes="(max-width: 860px) 80vw, 34vw" />
+          <Hanko size={58} class="about__hanko" />
+          <figcaption class="mono">{profile.name} · {profile.city}</figcaption>
+        </figure>
+
+        <div class="about__text">
+          <p class="display about__tagline" data-rv="up">{profile.tagline}</p>
+          {profile.bio.map((p) => <p class="lead" data-rv="up">{p}</p>)}
+          <dl class="about__facts" data-rv="up">
+            {
+              profile.facts.map((f) => (
+                <div>
+                  <dt class="label">{f.k}</dt>
+                  <dd>{f.v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+
+      <div class="why">
+        <header class="why__head">
+          <span class="jp why__mark" aria-hidden="true">道</span>
+          <div>
+            <p class="label">{t.ui.about.whyKicker}</p>
+            <h3 class="display why__title" data-rv="up">{t.ui.about.whyTitle[0]} <i>{t.ui.about.whyTitle[1]}</i></h3>
+          </div>
+          <p class="lead why__intro" data-rv="up">{why.intro}</p>
+        </header>
+        <ul class="why__grid">
+          {
+            why.items.map((w, i) => (
+              <li class="why__cell" data-rv="up" style={`transition-delay:${i * 0.12}s`}>
+                <article class="why__card spot" data-tilt>
+                  <span class="mono why__idx">0{i + 1}</span>
+                  <span class="jp why__kanji" data-brush>
+                    {w.jp}
+                  </span>
+                  <p class="mono why__romaji">{w.romaji}</p>
+                  <h4 class="display why__name">{w.title}</h4>
+                  <p class="why__text">{w.text}</p>
+                  <p class="why__practice">
+                    <span class="label">{t.ui.about.practice}</span>
+                    {w.practice}
+                  </p>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__gate { width: 100%; display: grid; gap: 22px; }
+  .about__gate-label { color: var(--bone); display: flex; gap: 10px; align-items: center; }
+  .about__gate-label .jp { color: var(--shu); font-size: 18px; }
+  .about__manifesto {
+    font-size: var(--fs-statement);
+    line-height: 1.06;
+    max-width: 22ch;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+  }
+  :global(.js:not(.no-motion)) .about__manifesto :global(.word) { opacity: 0.18; }
+
+  .about__person {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.8fr) 1.2fr;
+    gap: clamp(32px, 6vw, 110px);
+    align-items: center;
+  }
+  .about__photo { position: relative; margin: 0; max-width: 520px; }
+  .about__photo :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    filter: saturate(0.92) contrast(1.04);
+  }
+  .about__photo :global(.about__hanko) { position: absolute; right: -18px; top: -18px; }
+  .about__photo figcaption { margin-top: 12px; }
+
+  .about__text { display: grid; gap: 22px; }
+  .about__tagline { font-size: var(--fs-h4); line-height: 1.2; color: var(--bone); max-width: 30ch; }
+  .about__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .about__facts div { padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+  .about__facts dd { margin: 4px 0 0; font-size: var(--fs-body); }
+
+  /* Por que 道 */
+  .why { margin-top: clamp(90px, 14vh, 160px); }
+  .why__head {
+    display: grid;
+    grid-template-columns: auto 1fr minmax(280px, 0.9fr);
+    align-items: end;
+    gap: clamp(20px, 3vw, 48px);
+    padding-bottom: 28px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .why__mark { font-size: clamp(4rem, 8vw, 7rem); line-height: 0.9; color: var(--shu); }
+  .why__title { font-size: var(--fs-h2); margin-top: 8px; }
+  .why__intro { justify-self: end; }
+  .why__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .why__cell { perspective: 900px; }
+  .why__card {
+    height: 100%;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: clamp(24px, 2.4vw, 36px);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .why__idx { color: var(--shu); }
+  .why__kanji {
+    display: block;
+    font-size: clamp(3.4rem, 5vw, 4.6rem);
+    line-height: 1.1;
+    color: var(--bone);
+    letter-spacing: 0.04em;
+    transform: translateZ(30px);
+  }
+  .why__romaji { color: var(--lantern); letter-spacing: 0.2em; text-transform: uppercase; }
+  .why__name { font-size: var(--fs-h4); line-height: 1.05; }
+  .why__text { color: var(--bone-dim); font-size: var(--fs-body); }
+  .why__practice {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-size: var(--fs-small);
+    color: var(--bone);
+  }
+  .why__practice .label { color: var(--lantern); }
+
+  @media (max-width: 960px) {
+    .about__person { grid-template-columns: 1fr; }
+    .about__photo { max-width: 420px; }
+    .why__head { grid-template-columns: auto 1fr; }
+    .why__intro { grid-column: 1 / -1; justify-self: start; }
+    .why__grid { grid-template-columns: 1fr; }
+  }
+</style>

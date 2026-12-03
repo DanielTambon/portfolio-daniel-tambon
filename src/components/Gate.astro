@@ -1,0 +1,176 @@
+---
+/*
+ * Portão (門): um pergaminho (kakemono) que se desenrola com a rolagem.
+ * - Tela deitada (desktop): o rolo desce, abre e vai para a direita, do tamanho da altura da tela.
+ *   O vídeo vertical aparece inteiro, sem ampliar; o texto entra à esquerda e a luz do
+ *   próprio vídeo (borrada) preenche o fundo.
+ * - Tela em pé (celular): o pergaminho abre até virar tela cheia, com o texto por cima.
+ * O CSS desenha o estado aberto (sem JS ou com movimento reduzido fica assim);
+ * o JS só anima a partir do pergaminho fechado.
+ */
+interface Props {
+  video: string;
+  poster: string;
+  jp: string;
+  caption: string;
+  index: string;
+  class?: string;
+}
+const { video, poster, jp, caption, index, class: className } = Astro.props;
+---
+
+<div class:list={['gate', className]} data-gate>
+  <div class="gate__stage night">
+    <canvas class="gate__ambient" width="18" height="12" aria-hidden="true"></canvas>
+    <div class="gate__veil" aria-hidden="true"></div>
+
+    <div class="gate__frame">
+      <video
+        class="scrub-video gate__video"
+        data-src-wide={video}
+        data-src-tall={video}
+        poster={poster}
+        muted
+        playsinline
+        preload="none"
+        aria-hidden="true"></video>
+      <div class="gate__shade" aria-hidden="true"></div>
+    </div>
+
+    <span class="gate__roller gate__roller--top" aria-hidden="true"></span>
+    <span class="gate__roller gate__roller--bottom" aria-hidden="true"></span>
+    <p class="gate__cap mono" aria-hidden="true">
+      <span><b class="jp">{jp}</b> / {caption}</span>
+      <span>{index}</span>
+    </p>
+
+    <div class="gate__copy">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .gate { position: relative; }
+  .gate__stage {
+    /* medidas do pergaminho aberto na tela deitada (o JS lê daqui) */
+    --gm: max(calc(var(--nav-h) + 8px), 10svh);
+    --gh: calc(100svh - 2 * var(--gm));
+    --gw: min(40vw, calc(var(--gh) * 9 / 16));
+    --gx: max(var(--pad), 7vw);
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--bone);
+  }
+
+  /* a luz do vídeo, borrada, enche a tela atrás do pergaminho */
+  .gate__ambient {
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    filter: blur(28px) saturate(1.25);
+    opacity: var(--ambient, 1);
+    pointer-events: none;
+  }
+  .gate__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(70% 90% at 72% 50%, rgba(7, 8, 10, 0.25), rgba(7, 8, 10, 0.82) 75%),
+      linear-gradient(90deg, rgba(7, 8, 10, 0.85) 0%, rgba(7, 8, 10, 0.35) 55%, rgba(7, 8, 10, 0.5) 100%);
+    pointer-events: none;
+  }
+
+  .gate__frame {
+    position: absolute;
+    top: var(--gm);
+    right: var(--gx);
+    width: var(--gw);
+    height: var(--gh);
+    overflow: hidden;
+    border-radius: 3px;
+    background: #0b0c0f;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    transform-origin: 0 0;
+    will-change: transform, clip-path;
+  }
+  .gate__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gate__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(7, 8, 10, 0.25) 0%, transparent 18%, transparent 78%, rgba(7, 8, 10, 0.45) 100%),
+      radial-gradient(130% 80% at 50% 50%, transparent 55%, rgba(7, 8, 10, 0.4) 100%);
+    pointer-events: none;
+  }
+
+  /* rolos de madeira do pergaminho: o JS os posiciona nas bordas */
+  .gate__roller {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--roller-w, 0px);
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #5a4230, #2a1d13);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    transform: translate(var(--roller-x, 0px), var(--roller-y, 0px));
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .gate__roller::before, .gate__roller::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 12px;
+    height: 18px;
+    border-radius: 4px;
+    background: #24180f;
+  }
+  .gate__roller::before { left: -7px; }
+  .gate__roller::after { right: -7px; }
+
+  .gate__cap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--cap-w, 300px);
+    display: flex;
+    justify-content: space-between;
+    transform: translate(var(--cap-x, 0px), var(--cap-y, 0px));
+    opacity: 0;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .gate__cap .jp { color: var(--shu); font-weight: 500; }
+
+  /* texto: coluna da esquerda, ao lado do pergaminho */
+  .gate__copy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    padding: var(--gm) calc(var(--gw) + var(--gx) * 2) var(--gm) var(--pad);
+    pointer-events: none;
+  }
+  .gate__copy > :global(*) { pointer-events: auto; }
+
+  /* tela em pé: o vídeo vertical ocupa a tela toda e o texto fica por cima, embaixo */
+  @media (max-aspect-ratio: 1/1) {
+    .gate__ambient, .gate__veil { display: none; }
+    .gate__frame { inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
+    .gate__shade {
+      background:
+        linear-gradient(180deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.15) 30%, rgba(7, 8, 10, 0.35) 55%, rgba(7, 8, 10, 0.92) 100%),
+        radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(7, 8, 10, 0.5) 100%);
+    }
+    .gate__copy { align-content: end; padding: calc(var(--nav-h) + 20px) var(--pad) clamp(40px, 9vh, 100px); }
+  }
+
+  /* estado inicial só com animação ativa (o JS também cuida disso) */
+  :global(.js:not(.no-motion)) .gate__copy { opacity: 0; }
+</style>
