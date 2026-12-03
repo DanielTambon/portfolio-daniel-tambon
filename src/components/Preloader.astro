@@ -1,0 +1,74 @@
+---
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+---
+
+<div class="preloader" aria-hidden="true">
+  <svg class="preloader__enso" viewBox="0 0 300 300">
+    <filter id="brush">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" />
+      <feDisplacementMap in="SourceGraphic" scale="9" />
+    </filter>
+    <path
+      class="preloader__stroke"
+      pathLength="1"
+      d="M 168 46 C 226 56 262 104 258 160 C 254 220 202 262 144 258 C 84 254 40 206 44 146 C 48 92 92 50 140 46"
+    ></path>
+  </svg>
+  <div class="preloader__mark jp">道</div>
+  <div class="preloader__foot">
+    <span class="label">{t.ui.preloader}</span>
+    <span class="mono">{site.person.coords}</span>
+    <span class="preloader__count display">00</span>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+  }
+  .preloader__enso {
+    width: min(46vmin, 320px);
+    height: auto;
+    overflow: visible;
+  }
+  .preloader__stroke {
+    fill: none;
+    stroke: var(--shu);
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: url(#brush);
+  }
+  .preloader__mark {
+    position: absolute;
+    font-size: min(9vmin, 64px);
+    color: var(--bone);
+    opacity: 0;
+  }
+  .preloader__foot {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: var(--pad);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .preloader__count {
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 0.8;
+    color: var(--bone);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .preloader__foot .mono { display: none; }
+  }
+</style>

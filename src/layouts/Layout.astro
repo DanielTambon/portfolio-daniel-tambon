@@ -1,23 +1,98 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/onest';
+import '@fontsource/jetbrains-mono/400.css';
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+import { getImage } from 'astro:assets';
+import ogSource from '../assets/img/jardim.jpg';
+// fonte dos kanji: carregada sem bloquear a primeira pintura (são ~140 recortes de unicode)
+import shipporiCss from '@fontsource/shippori-mincho/500.css?url';
+import { useI18n, locales, localeMeta, pathFor } from '../i18n';
+
+const { t, meta, locale } = useI18n(Astro);
+const title = t.meta.title;
+const description = t.meta.description;
+
+const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const base = Astro.site ?? Astro.url;
+const ogUrl = new URL(og.src, base).href;
+const canonical = new URL(pathFor(locale), base).href;
+
+// textos usados pelo JavaScript (estado do hero, botão copiado, formulário…)
+const clientStrings = {
+  state: t.ui.hero.state,
+  home: t.ui.nav.home,
+  copied: t.ui.contact.copied,
+  mail: { sending: t.ui.mail.sending, ok: t.ui.mail.ok, error: t.ui.mail.error, required: t.ui.mail.required },
+  theme: { toLight: t.ui.nav.themeToLight, toDark: t.ui.nav.themeToDark },
+};
+---
+
+<!doctype html>
+<html lang={meta.html} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07080a" />
+    <!-- tema salvo antes da pintura (evita piscar) + marca que há JavaScript -->
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        d.classList.add('js');
+        try {
+          const saved = localStorage.getItem('dt-theme');
+          if (saved === 'light' || saved === 'dark') d.dataset.theme = saved;
+        } catch {}
+        if (d.dataset.theme === 'light') document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#f3eee4');
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {locales.map((l) => <link rel="alternate" hreflang={localeMeta[l].html} href={new URL(pathFor(l), base).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', base).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="style" href={shipporiCss} onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href={shipporiCss} /></noscript>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={meta.og} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" as="image" href="/media/hero-desktop-start.webp" media="(min-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/media/hero-mobile-start.webp" media="(max-aspect-ratio: 1/1)" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class="is-loading">
+    <a class="skip" href="#conteudo">{t.ui.skip}</a>
+    <!-- textura de carimbo usada pelo hanko -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="stamp">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"></feTurbulence>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" result="m"></feColorMatrix>
+        <feComposite in="SourceGraphic" in2="m" operator="in"></feComposite>
+      </filter>
+    </svg>
+
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+
+    <slot />
+
+    <script id="ui-strings" type="application/json" set:html={JSON.stringify(clientStrings)} />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
