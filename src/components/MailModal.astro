@@ -1,0 +1,197 @@
+---
+/*
+ * Carta (手紙): modal de contato. Envia pelo Web3Forms, direto para o e-mail do Daniel.
+ * A chave pública fica em PUBLIC_WEB3FORMS_KEY (arquivo .env ou variáveis da Vercel).
+ * Sem a chave, o formulário abre o app de e-mail da pessoa já preenchido (mailto).
+ */
+import Hanko from './Hanko.astro';
+import Icon from './Icon.astro';
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const m = t.ui.mail;
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+---
+
+<dialog class="mail" id="mail" aria-labelledby="mail-title" data-key={key} data-to={site.person.email}>
+  <div class="mail__card">
+    <button class="mail__close" type="button" data-mail-close aria-label={m.close}>
+      <Icon name="close" size={18} />
+    </button>
+
+    <header class="mail__head">
+      <span class="jp mail__jp" aria-hidden="true">手紙</span>
+      <h2 id="mail-title" class="display mail__title">{m.title[0]} <i>{m.title[1]}</i></h2>
+      <p class="mono">{m.lead}</p>
+      <Hanko size={46} class="mail__hanko" />
+    </header>
+
+    <form class="mail__form" novalidate>
+      <div class="mail__row">
+        <label class="field">
+          <span class="label">{m.name}</span>
+          <input name="name" type="text" autocomplete="name" required maxlength="120" />
+        </label>
+        <label class="field">
+          <span class="label">{m.email}</span>
+          <input name="email" type="email" autocomplete="email" required maxlength="160" />
+        </label>
+      </div>
+
+      <fieldset class="field mail__subjects">
+        <legend class="label">{m.subject}</legend>
+        {
+          m.subjects.map((sub, i) => (
+            <label class="chip-radio">
+              <input type="radio" name="subject" value={sub} checked={i === 0} />
+              <span>{sub}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <label class="field">
+        <span class="label">{m.message}</span>
+        <textarea name="message" rows="5" required maxlength="4000" placeholder={m.placeholder}></textarea>
+      </label>
+
+      <!-- armadilha para robôs: pessoas não veem este campo -->
+      <input type="checkbox" name="botcheck" class="mail__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="mail__foot">
+        <p class="mail__status" role="status" aria-live="polite"></p>
+        <button class="btn btn--shu mail__send" type="submit" data-btn>
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span class="btn__label"><span class="btn__text" data-text={m.send}>{m.send}</span></span>
+          <span class="btn__swap" aria-hidden="true">
+            <Icon name="send" size={16} />
+            <Icon name="send" size={16} />
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<style>
+  .mail {
+    width: min(680px, calc(100vw - 24px));
+    max-height: calc(100svh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--bone);
+    overflow: visible;
+  }
+  .mail::backdrop {
+    background: rgba(7, 8, 10, 0.72);
+    backdrop-filter: blur(6px);
+  }
+  .mail[open] { animation: mail-in 0.7s var(--ease-out); }
+  .mail[open]::backdrop { animation: fade 0.5s ease; }
+  @keyframes mail-in {
+    from { clip-path: inset(50% 0 50% 0); opacity: 0.4; }
+    to { clip-path: inset(0 0 0 0); opacity: 1; }
+  }
+  @keyframes fade { from { opacity: 0; } }
+
+  .mail__card {
+    position: relative;
+    max-height: calc(100svh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgba(var(--glow), 0.08), transparent 60%),
+      var(--ink-2);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+  }
+  /* bordas de pergaminho */
+  .mail__card::before, .mail__card::after {
+    content: '';
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    height: 10px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #4a3626, #22170f);
+  }
+  .mail__card::before { top: -5px; }
+  .mail__card::after { bottom: -5px; }
+
+  .mail__close {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transition: transform 0.5s var(--ease-out), border-color 0.4s, color 0.4s;
+  }
+  .mail__close:hover { transform: rotate(90deg); border-color: var(--shu); color: var(--shu); }
+
+  .mail__head { position: relative; display: grid; gap: 8px; margin-bottom: 26px; padding-right: 56px; }
+  .mail__jp { color: var(--shu); font-size: 15px; letter-spacing: 0.3em; }
+  .mail__title { font-size: var(--fs-h3); line-height: 1; }
+  .mail__head :global(.mail__hanko) { position: absolute; right: 52px; bottom: 0; }
+
+  .mail__form { display: grid; gap: 18px; }
+  .mail__row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(var(--fg), 0.03);
+    color: var(--bone);
+    font: inherit;
+    font-size: var(--fs-body);
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  .field textarea { resize: vertical; min-height: 130px; }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--lantern);
+    background: rgba(var(--fg), 0.05);
+    box-shadow: 0 0 0 4px rgba(var(--glow), 0.12);
+  }
+  .field input[aria-invalid='true'], .field textarea[aria-invalid='true'] { border-color: var(--shu); }
+  .field ::placeholder { color: var(--muted); }
+
+  .mail__subjects { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mail__subjects legend { margin-bottom: 8px; padding: 0; }
+  .chip-radio { position: relative; cursor: pointer; }
+  .chip-radio input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip-radio span {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    color: var(--bone-dim);
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .chip-radio:hover span { border-color: rgba(var(--glow), 0.5); color: var(--bone); }
+  .chip-radio input:checked + span { border-color: var(--shu); background: rgba(217, 69, 43, 0.14); color: var(--bone); }
+  .chip-radio input:focus-visible + span { outline: 1px solid var(--lantern); outline-offset: 3px; }
+
+  .mail__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .mail__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .mail__status { font-size: var(--fs-small); color: var(--bone-dim); min-height: 1.4em; flex: 1 1 220px; }
+  .mail__status[data-state='ok'] { color: var(--lantern); }
+  .mail__status[data-state='error'] { color: var(--shu); }
+  .mail__send[disabled] { opacity: 0.6; pointer-events: none; }
+
+  @media (max-width: 560px) {
+    .mail__row { grid-template-columns: 1fr; }
+    .mail__head :global(.mail__hanko) { display: none; }
+    .mail__send { width: 100%; justify-content: center; }
+  }
+</style>
