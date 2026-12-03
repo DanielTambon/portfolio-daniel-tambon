@@ -1,0 +1,201 @@
+---
+import Button from './Button.astro';
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const { profile, contact } = site;
+const strip = site.river.flat();
+---
+
+<section class="hero night" id="topo" aria-label={t.ui.hero.aria}>
+  <div class="hero__pin">
+    <div class="hero__media">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/media/hero-mobile-start.webp" />
+        <img class="hero__poster" src="/media/hero-desktop-start.webp" alt="" fetchpriority="high" />
+      </picture>
+      <video
+        class="scrub-video hero__video"
+        data-scrub
+        data-src-wide="/media/hero-desktop.mp4"
+        data-src-tall="/media/hero-mobile.mp4"
+        muted
+        playsinline
+        preload="auto"
+        aria-hidden="true"></video>
+      <div class="hero__shade"></div>
+    </div>
+
+    <p class="hero__vertical jp" aria-hidden="true">{profile.katakana}</p>
+
+    <div class="hero__hud mono" aria-hidden="true">
+      <span>N° 01 / {profile.city}</span>
+      <span>{profile.coords}</span>
+      <span>{t.ui.hero.flow} / <b class="hero__state">{t.ui.hero.state.idle}</b></span>
+    </div>
+
+    <div class="hero__copy">
+      <p class="label hero__kicker">{profile.role} · {profile.current}</p>
+      <h1 class="display hero__title">
+        <span class="hero__line split-line"><span>Daniel</span></span>
+        <span class="hero__line split-line"><span><i>Tambon</i></span></span>
+      </h1>
+      <div class="hero__row">
+        <p class="lead hero__lead">{profile.tagline}</p>
+        <div class="hero__ctas">
+          <Button label={t.ui.hero.ctaProjects} href="#projetos" variant="shu" />
+          <Button label={t.ui.hero.ctaTalk} href={contact.whatsapp} lead="whatsapp" trail="external" external />
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__cue" aria-hidden="true">
+      <span class="label">{t.ui.hero.cue}</span>
+      <i></i>
+    </div>
+  </div>
+</section>
+
+<div class="strip" aria-hidden="true">
+  <div class="strip__track">
+    {
+      [0, 1].map(() => (
+        <div class="strip__group">
+          {strip.map((t, i) => (
+            <span class:list={[i % 3 === 1 && 'strip__serif']}>
+              {t}
+              <b />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .hero { position: relative; height: 100svh; }
+  .hero__pin { position: relative; height: 100svh; overflow: hidden; }
+  .hero__media { position: absolute; inset: 0; }
+  .hero__media picture, .hero__poster, .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero__video { opacity: 0; transition: opacity 1s var(--ease-out); }
+  .hero__video:global(.is-ready) { opacity: 1; }
+  .hero__shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(var(--bg), 0.55) 0%, transparent 28%, transparent 45%, rgba(var(--bg), 0.92) 100%),
+      radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(var(--bg), 0.6) 100%);
+  }
+
+  .hero__vertical {
+    position: absolute;
+    right: var(--pad);
+    top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-size: 15px;
+    letter-spacing: 0.5em;
+    color: rgba(var(--fg), 0.55);
+  }
+
+  .hero__hud {
+    position: absolute;
+    top: calc(var(--nav-h) + 18px);
+    left: var(--pad);
+    right: var(--pad);
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    color: var(--bone-dim);
+  }
+  .hero__state { color: var(--lantern); font-weight: 400; }
+
+  .hero__copy {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: clamp(28px, 7vh, 72px);
+  }
+  .hero__kicker { color: var(--bone); margin-bottom: 14px; }
+  .hero__title {
+    font-size: var(--fs-h1);
+    line-height: 0.84;
+    margin-left: -0.04em;
+  }
+  .hero__line { display: block; }
+  .hero__line > span { display: block; }
+  .hero__line:nth-child(2) { padding-left: 0.9em; }
+  .hero__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: clamp(18px, 3vh, 36px);
+  }
+  .hero__lead { color: var(--bone); max-width: 44ch; }
+  .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .hero__cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+  .hero__cue i { width: 1px; height: 46px; background: var(--line); position: relative; overflow: hidden; }
+  .hero__cue i::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--lantern);
+    animation: cue 2.2s var(--ease-io) infinite;
+    transform-origin: top;
+  }
+  @keyframes cue {
+    0% { transform: scaleY(0); }
+    45% { transform: scaleY(1); transform-origin: top; }
+    55% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* faixa de sinal (NØEMA) */
+  .strip {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: var(--ink);
+    padding: 18px 0;
+  }
+  .strip__track { display: flex; width: max-content; animation: strip 38s linear infinite; }
+  .strip__group { display: flex; }
+  .strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    white-space: nowrap;
+  }
+  .strip .strip__serif {
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--bone);
+  }
+  .strip b { width: 6px; height: 6px; background: var(--shu); transform: rotate(45deg); }
+  @keyframes strip { to { transform: translateX(-50%); } }
+
+  @media (max-width: 860px) {
+    .hero__row { flex-direction: column; align-items: flex-start; }
+    .hero__hud span:nth-child(2) { display: none; }
+    .hero__vertical { font-size: 12px; top: 38%; }
+    .hero__cue { display: none; }
+    .hero__line:nth-child(2) { padding-left: 0.5em; }
+  }
+</style>
