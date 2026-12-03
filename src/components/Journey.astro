@@ -1,0 +1,160 @@
+---
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const { experience, education, stages } = site;
+const s = site.section('trajetoria');
+---
+
+<section class="section journey" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="jp">{s.jp}</span>
+      <span class="label">{s.label}</span>
+      <span class="label sec-head__aside">{t.ui.journey.aside}</span>
+    </header>
+
+    <h2 class="display h-sec journey__title" data-rv="up">{t.ui.journey.title[0]} <i>{t.ui.journey.title[1]}</i></h2>
+
+    <ol class="journey__path">
+      <span class="journey__line" aria-hidden="true"><span></span></span>
+      {
+        experience.map((e, i) => (
+          <li class:list={['journey__stop', i % 2 === 1 && 'journey__stop--right']}>
+            <span class="journey__node" aria-hidden="true" />
+            <article class="journey__card spot" data-rv="up">
+              <span class="journey__stage" title={`Shuhari: ${stages[e.stage].label}`}>
+                <b class="jp">{stages[e.stage].jp}</b>
+                <span class="mono">{stages[e.stage].romaji} · {stages[e.stage].label}</span>
+              </span>
+              <header class="journey__head">
+                <span class="mono journey__period">
+                  {e.period}
+                  {'current' in e && e.current && <b class="journey__now">{t.ui.journey.now}</b>}
+                </span>
+                <h3 class="display journey__company">{e.company}</h3>
+                <p class="journey__role">{e.role}</p>
+                <p class="mono">{e.place}</p>
+              </header>
+              <ul class="journey__points">
+                {e.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+              <div class="journey__tags">
+                {e.tags.map((t) => (
+                  <span class="chip">{t}</span>
+                ))}
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="journey__school">
+      <header class="journey__school-head" data-rv="up">
+        <span class="jp journey__school-jp">稽古</span>
+        <div>
+          <p class="label">{t.ui.journey.schoolKicker}</p>
+          <h3 class="display journey__school-title">{t.ui.journey.schoolTitle}</h3>
+        </div>
+      </header>
+      <ul class="journey__grid">
+        {
+          education.map((ed) => (
+            <li class:list={['journey__edu', ed.highlight && 'journey__edu--top']} data-rv="up">
+              <span class="mono">{ed.period}</span>
+              <h4 class="display">{ed.title}</h4>
+              <p>{ed.place}</p>
+              <p class="mono">{ed.note}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .journey__title { font-size: var(--fs-h2); max-width: 14ch; margin-bottom: clamp(60px, 10vh, 120px); }
+
+  .journey__path { position: relative; display: grid; gap: clamp(40px, 7vh, 80px); padding: 20px 0; }
+  .journey__line { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .journey__line span {
+    display: block; width: 100%; height: 100%;
+    background: linear-gradient(180deg, var(--shu), var(--lantern));
+    box-shadow: 0 0 14px rgba(var(--glow), 0.5);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+
+  .journey__stop { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 110px); }
+  .journey__stop .journey__card { grid-column: 1; }
+  .journey__stop--right .journey__card { grid-column: 2; }
+  .journey__node {
+    position: absolute; left: 50%; top: 34px;
+    width: 13px; height: 13px;
+    transform: translate(-50%, 0) rotate(45deg);
+    background: var(--ink); border: 1px solid var(--muted);
+    transition: background 0.6s, border-color 0.6s, box-shadow 0.6s;
+  }
+  .journey__stop:global(.is-lit) .journey__node {
+    background: var(--lantern); border-color: var(--lantern);
+    box-shadow: 0 0 18px var(--lantern), 0 0 40px rgba(217, 69, 43, 0.6);
+  }
+
+  .journey__card {
+    padding: clamp(24px, 2.6vw, 40px);
+    border-radius: 6px;
+    border: 1px solid var(--line-soft);
+    background: linear-gradient(180deg, rgba(var(--fg), 0.035), transparent 70%);
+    transition: border-color 0.6s;
+  }
+  .journey__card:hover { border-color: rgba(var(--glow), 0.35); }
+  .journey__head { display: grid; gap: 6px; margin-bottom: 22px; }
+  .journey__stage {
+    position: absolute;
+    top: clamp(20px, 2.4vw, 36px);
+    right: clamp(20px, 2.4vw, 36px);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .journey__stage b { font-size: 26px; font-weight: 500; color: var(--shu); line-height: 1; }
+  .journey__period { color: var(--bone-dim); display: flex; align-items: center; gap: 12px; }
+  .journey__now {
+    font-weight: 400; color: var(--ink); background: var(--lantern);
+    padding: 2px 8px; border-radius: 999px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .journey__company { font-size: var(--fs-h3); line-height: 1; }
+  .journey__role { color: var(--lantern); font-size: var(--fs-body); }
+  .journey__points { display: grid; gap: 12px; margin-bottom: 24px; }
+  .journey__points li { position: relative; padding-left: 20px; color: var(--bone-dim); font-size: var(--fs-body); }
+  .journey__points li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--shu); }
+  .journey__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .journey__school { margin-top: clamp(100px, 16vh, 180px); }
+  .journey__school-head { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+  .journey__school-jp { font-size: clamp(3rem, 6vw, 5.6rem); line-height: 1; color: var(--shu); }
+  .journey__school-title { font-size: var(--fs-h2); }
+  .journey__grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .journey__edu { display: grid; gap: 8px; align-content: start; padding: 28px 24px 28px 0; border-right: 1px solid var(--line-soft); }
+  .journey__edu + .journey__edu { padding-left: 24px; }
+  .journey__edu:last-child { border-right: 0; }
+  .journey__edu h4 { font-size: var(--fs-h4); line-height: 1.05; }
+  .journey__edu--top h4 { color: var(--lantern); }
+  .journey__edu--top .mono:last-child { color: var(--lantern); }
+
+  @media (max-width: 960px) {
+    .journey__line { left: 6px; }
+    .journey__stop, .journey__stop--right { grid-template-columns: 1fr; padding-left: 34px; }
+    .journey__stop .journey__card, .journey__stop--right .journey__card { grid-column: 1; }
+    .journey__node { left: 7px; }
+    .journey__grid { grid-template-columns: 1fr 1fr; }
+    .journey__edu, .journey__edu + .journey__edu { padding: 24px 16px 24px 0; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  }
+  @media (max-width: 560px) {
+    .journey__grid { grid-template-columns: 1fr; }
+    .journey__stage .mono { display: none; }
+  }
+</style>

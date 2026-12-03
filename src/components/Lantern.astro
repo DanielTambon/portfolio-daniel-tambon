@@ -1,0 +1,53 @@
+---
+// Lanterna de pedra (tōrō) desenhada em SVG. A luz é controlada pela variável CSS --lit (0 → 1).
+---
+
+<div class="lantern" aria-hidden="true">
+  <div class="lantern__glow"></div>
+  <svg viewBox="0 0 100 200" class="lantern__svg">
+    <circle cx="50" cy="15" r="6" class="stone" />
+    <rect x="47" y="20" width="6" height="8" class="stone" />
+    <path d="M6 54 Q50 22 94 54 L86 60 L14 60 Z" class="stone" />
+    <rect x="28" y="60" width="44" height="38" class="stone" />
+    <rect x="36" y="66" width="28" height="26" class="window" />
+    <rect x="49" y="66" width="2" height="26" class="mullion" />
+    <rect x="20" y="98" width="60" height="8" class="stone" />
+    <rect x="41" y="106" width="18" height="66" class="stone" />
+    <rect x="26" y="172" width="48" height="10" class="stone" />
+    <rect x="18" y="182" width="64" height="10" class="stone" />
+  </svg>
+</div>
+
+<style>
+  .lantern {
+    --lit: 0;
+    position: relative;
+    width: var(--lantern-w, clamp(64px, 7vw, 108px));
+    aspect-ratio: 1 / 2;
+  }
+  .lantern__svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+  .stone { fill: #2a2c2e; stroke: rgba(var(--fg), 0.16); stroke-width: 1; }
+  .mullion { fill: #2a2c2e; }
+  .window {
+    fill: var(--lantern);
+    fill-opacity: calc(0.06 + var(--lit) * 0.94);
+    filter: drop-shadow(0 0 calc(var(--lit) * 10px) var(--lantern));
+  }
+  .lantern__glow {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 340%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(calc(0.6 + var(--lit) * 0.4));
+    background: radial-gradient(circle, rgba(var(--glow), 0.32) 0%, rgba(217, 69, 43, 0.1) 35%, transparent 65%);
+    opacity: var(--lit);
+    pointer-events: none;
+  }
+  :global(.lantern.is-lit) .lantern__glow { animation: glow 2.8s ease-in-out infinite alternate; }
+  @keyframes glow {
+    from { filter: brightness(0.9); }
+    50% { filter: brightness(1.15); }
+    to { filter: brightness(0.95); }
+  }
+</style>

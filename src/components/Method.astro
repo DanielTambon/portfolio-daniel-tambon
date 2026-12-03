@@ -1,0 +1,175 @@
+---
+import { useI18n } from '../i18n';
+const { t, site } = useI18n(Astro);
+const { kata } = site;
+const s = site.section('metodo');
+---
+
+<section class="method" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <div class="method__stage">
+    <div class="wrap method__inner">
+      <header class="sec-head">
+        <span class="jp">{s.jp}</span>
+        <span class="label">{s.label}</span>
+        <span class="label sec-head__aside">{t.ui.method.aside}</span>
+      </header>
+
+      <div class="method__body">
+        <ol class="method__rail" aria-hidden="true">
+          <span class="method__rail-line"><span></span></span>
+          {
+            kata.map((k, i) => (
+              <li class:list={['method__step', i === 0 && 'is-active']}>
+                <i />
+                <span class="mono">0{i + 1}</span>
+                <span class="label">{k.title}</span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="method__chapters">
+          {
+            kata.map((k, i) => (
+              <article class="method__chapter">
+                <div class="method__copy">
+                  <span class="jp method__kanji" aria-hidden="true">{k.jp}</span>
+                  <p class="mono method__num">型 0{i + 1} · {k.reading}</p>
+                  <h3 class="display method__title">{k.title}<i>.</i></h3>
+                  <p class="lead">{k.text}</p>
+                </div>
+
+                <div class="method__node" aria-hidden="true">
+                  <div class="node">
+                    <span class="node__port node__port--in" />
+                    <header class="node__head">
+                      <b />
+                      <span>{k.node.name}</span>
+                      <span class="mono">✓</span>
+                    </header>
+                    <ul class="node__lines">
+                      {k.node.lines.map((l) => (
+                        <li class="mono">{l}</li>
+                      ))}
+                    </ul>
+                    {k.compare && (
+                      <div class="node__compare">
+                        {[k.compare.before, k.compare.after].map((c, j) => (
+                          <div class="node__bar">
+                            <span class="label">{c.label}</span>
+                            <span class="node__track">
+                              <span class:list={['node__fill', j === 1 && 'node__fill--on']} style={`--pct:${c.pct}%`} />
+                            </span>
+                            <span class="mono">{c.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <span class="node__port node__port--out" />
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .method { position: relative; background: var(--ink-2); border-block: 1px solid var(--line-soft); }
+  .method__stage {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--nav-h) + 4vh) var(--pad) 6vh;
+  }
+  .method__inner { width: 100%; }
+  .method__body { display: grid; grid-template-columns: 180px 1fr; gap: clamp(30px, 5vw, 90px); }
+
+  .method__rail { position: relative; display: grid; align-content: start; gap: 34px; padding-left: 22px; }
+  .method__rail-line { position: absolute; left: 3px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+  .method__rail-line span { display: block; width: 100%; height: 100%; background: var(--shu); transform-origin: top; transform: scaleY(0); }
+  .method__step { position: relative; display: grid; gap: 2px; opacity: 0.4; transition: opacity 0.5s; }
+  .method__step i {
+    position: absolute; left: -23px; top: 4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ink-2); border: 1px solid var(--muted);
+    transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
+  }
+  .method__step:global(.is-active) { opacity: 1; }
+  .method__step:global(.is-active) i { background: var(--lantern); border-color: var(--lantern); box-shadow: 0 0 12px var(--lantern); }
+  .method__step .label { color: var(--bone); }
+
+  .method__chapters { display: grid; }
+  .method__chapter {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(30px, 5vw, 90px);
+    align-items: center;
+  }
+  .method__copy { position: relative; display: grid; gap: 18px; isolation: isolate; }
+  .method__kanji {
+    position: absolute;
+    left: -0.08em;
+    top: -0.38em;
+    z-index: -1;
+    font-size: clamp(7rem, 15vw, 15rem);
+    line-height: 1;
+    color: rgba(217, 69, 43, 0.09);
+    pointer-events: none;
+  }
+  .method__num { color: var(--shu); }
+  .method__title { font-size: var(--fs-h2); }
+  .method__title i { color: var(--shu); }
+
+  /* nó no estilo n8n */
+  .node {
+    position: relative;
+    max-width: 420px;
+    margin-left: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(var(--fg), 0.04), rgba(var(--fg), 0.01));
+    backdrop-filter: blur(6px);
+    box-shadow: 0 30px 80px var(--shadow);
+  }
+  .node__head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: var(--fs-small); font-weight: 500;
+  }
+  .node__head b { width: 10px; height: 10px; border-radius: 3px; background: var(--shu); }
+  .node__head .mono { margin-left: auto; color: var(--lantern); }
+  .node__lines { padding: 14px 18px; display: grid; gap: 8px; }
+  .node__lines li::before { content: '› '; color: var(--shu); }
+  .node__port {
+    position: absolute; top: 24px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--ink-2); border: 1px solid var(--lantern);
+  }
+  .node__port--in { left: -7px; }
+  .node__port--out { right: -7px; }
+  .node__port--in::before {
+    content: '';
+    position: absolute; right: 11px; top: 5px;
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--lantern));
+  }
+  .node__compare { padding: 4px 18px 18px; display: grid; gap: 12px; }
+  .node__bar { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; }
+  .node__track { height: 6px; border-radius: 6px; background: var(--line-soft); overflow: hidden; }
+  .node__fill { display: block; height: 100%; width: var(--pct); background: var(--muted); border-radius: inherit; }
+  .node__fill--on { background: linear-gradient(90deg, var(--shu), var(--lantern)); }
+
+  @media (max-width: 960px) {
+    .method__body { grid-template-columns: 1fr; }
+    .method__rail { display: none; }
+    .method__chapters { gap: 90px; }
+    .method__chapter { grid-area: auto; grid-template-columns: 1fr; }
+    .node { margin-left: 0; }
+  }
+</style>

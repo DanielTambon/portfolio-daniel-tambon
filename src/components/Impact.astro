@@ -1,0 +1,112 @@
+---
+import Lantern from './Lantern.astro';
+import { useI18n } from '../i18n';
+const { t, site, num } = useI18n(Astro);
+const { metrics } = site;
+const s = site.section('impacto');
+---
+
+<section class="impact" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <div class="impact__pin">
+    <div class="wrap impact__inner">
+      <header class="sec-head">
+        <span class="jp">{s.jp}</span>
+        <span class="label">{s.label}</span>
+        <span class="label sec-head__aside">{t.ui.impact.aside}</span>
+      </header>
+
+      <h2 class="display h-sec impact__title">
+        <span class="split-line"><span>{t.ui.impact.title[0]}</span></span>
+        <span class="split-line"><span><i>{t.ui.impact.title[1]}</i></span></span>
+      </h2>
+
+      <div class="impact__row">
+        <div class="impact__wire" aria-hidden="true"><span></span></div>
+        {
+          metrics.map((m, i) => (
+            <article class="impact__item">
+              <Lantern />
+              <div class="impact__data">
+                <span class="mono impact__idx">0{i + 1}</span>
+                <strong class="display impact__value" aria-label={`${m.prefix}${num(m.count)}${m.suffix} ${m.label}`}>
+                  <span aria-hidden="true">{m.prefix}</span>
+                  <span class="impact__count" data-count={m.count} data-from={m.from ?? 0} aria-hidden="true">
+                    {num(m.count)}
+                  </span>
+                  <span aria-hidden="true">{m.suffix}</span>
+                </strong>
+                <p class="impact__label">{m.label}</p>
+                <p class="mono">{m.source}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .impact {
+    --lantern-w: clamp(48px, min(6vw, 10.5vh), 100px);
+    position: relative;
+    background: radial-gradient(90% 60% at 50% 100%, var(--impact-bg) 0%, var(--ink) 70%); }
+  .impact__pin {
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--nav-h) + 2vh) var(--pad) 4vh;
+  }
+  .impact__inner :global(.sec-head) { margin-bottom: clamp(20px, 4vh, 56px); }
+  .impact__inner { width: 100%; }
+  .impact__title { font-size: min(var(--fs-h2), 9vh); margin-bottom: clamp(24px, 6vh, 80px); }
+  .impact__title > span, .impact__title > span > span { display: block; }
+
+  .impact__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+  }
+  .impact__wire {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: calc(var(--lantern-w) * 0.78);
+    height: 1px;
+    background: var(--line);
+  }
+  .impact__wire span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--shu), var(--lantern));
+    box-shadow: 0 0 12px rgba(var(--glow), 0.6);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .impact__item { position: relative; display: grid; justify-items: center; text-align: center; gap: clamp(8px, 2vh, 18px); }
+  .impact__data { display: grid; gap: 6px; justify-items: center; }
+  .impact__value {
+    display: block;
+    font-size: min(var(--fs-stat), 6.4vh);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--bone);
+    font-variant-numeric: tabular-nums;
+  }
+  .impact__label { font-size: var(--fs-body); color: var(--bone); }
+  .impact__idx { color: var(--shu); }
+  .impact__item:global(.is-lit) .impact__value { color: var(--lantern); text-shadow: 0 0 30px rgba(var(--glow), 0.35); }
+
+  @media (max-width: 960px) {
+    .impact { --lantern-w: 64px; }
+    .impact__row { grid-template-columns: 1fr; gap: 34px; }
+    .impact__pin { height: auto; min-height: 100svh; padding-block: calc(var(--nav-h) + 4vh) 8vh; }
+    .impact__title { font-size: var(--fs-h2); }
+    .impact__value { font-size: var(--fs-stat); }
+    .impact__wire { left: calc(var(--lantern-w) / 2); right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+    .impact__wire span { width: 100%; height: 100%; transform-origin: 50% 0; transform: scaleY(0); }
+    .impact__item { grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; gap: 24px; }
+    .impact__data { justify-items: start; }
+  }
+</style>
