@@ -1,0 +1,287 @@
+---
+import { Image } from 'astro:assets';
+import labvivo from '../assets/projects/labvivo-landing.png';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import Gate from './Gate.astro';
+import { useI18n } from '../i18n';
+
+const { t, site, fmt } = useI18n(Astro);
+const s = site.section('projetos');
+const kanjiNum = ['壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖'];
+const automations = site.projects.filter((p) => p.kind === 'automacao');
+const code = site.projects.filter((p) => p.kind === 'codigo');
+const groups = [
+  { jp: '自動', ...t.ui.projects.automations, items: automations },
+  { jp: 'コード', ...t.ui.projects.code, items: code },
+];
+const initials = (title: string) =>
+  title
+    .split(' ')
+    .filter((w) => w.length > 2)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+let n = 0;
+---
+
+<section class="projects" id={s.id} data-section={s.id} data-jp={s.jp} data-label={s.label}>
+  <Gate video="/media/dojo.mp4" poster="/media/dojo-start.webp" jp={t.ui.gateDojo.jp} caption={t.ui.gateDojo.caption} index="02">
+    <div class="wrap projects__gate">
+      <p class="label projects__gate-label"><span class="jp">{s.jp}</span> {s.label} · {t.ui.gateDojo.aside}</p>
+      <h2 class="display projects__title">{t.ui.projects.title[0]} <i>{t.ui.projects.title[1]}</i></h2>
+      <div class="projects__gate-row">
+        <p class="lead">{t.ui.projects.lead}</p>
+        <p class="mono">{fmt(t.ui.projects.count, { a: automations.length, c: code.length })}</p>
+      </div>
+    </div>
+  </Gate>
+
+  <div class="projects__pin">
+    <div class="projects__track">
+      {
+        groups.map((g) => (
+          <>
+            <div class="projects__divider">
+              <span class="jp">{g.jp}</span>
+              <h3 class="display">{g.title}</h3>
+              <p class="lead">{g.note}</p>
+            </div>
+            {g.items.map((p) => {
+              const i = n++;
+              return (
+                <article class:list={['work', 'spot', `work--${p.kind}`]} data-tilt>
+                  <header class="work__top">
+                    <span class="mono">
+                      <span class="jp work__num">{kanjiNum[i]}</span> · 0{i + 1}
+                    </span>
+                    <span class="label">{p.kind === 'automacao' ? t.ui.projects.kindAuto : t.ui.projects.kindCode}</span>
+                  </header>
+
+                  <div class="work__visual">
+                    {p.flow ? (
+                      <ol class="flow" style={`--steps:${p.flow.length}`}>
+                        {p.flow.map((step, j) => (
+                          <li class="flow__node" style={`--j:${j}`}>
+                            <span class="flow__dot" />
+                            <span class="mono">{step}</span>
+                          </li>
+                        ))}
+                        <span class="flow__pulse" aria-hidden="true" />
+                      </ol>
+                    ) : p.image === 'labvivo' ? (
+                      <div class="browser">
+                        <div class="browser__bar">
+                          <i />
+                          <i />
+                          <i />
+                          <span class="mono">lab-vivo.vercel.app</span>
+                        </div>
+                        <Image src={labvivo} alt={fmt(t.ui.projects.shotAlt, { p: p.title })} widths={[480, 880]} sizes="440px" loading="lazy" />
+                      </div>
+                    ) : (
+                      <div class="work__art" aria-hidden="true">
+                        <span class="display">{initials(p.title)}</span>
+                        <span class="mono">{p.stack.slice(0, 3).join(' / ')}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="work__body">
+                    <h3 class="display work__title">{p.title}</h3>
+                    <p class="mono">{p.org}</p>
+                    {p.metric && (
+                      <p class="work__metric">
+                        <strong class="display">{p.metric.value}</strong>
+                        <span class="label">{p.metric.label}</span>
+                      </p>
+                    )}
+                    <p class="work__summary">{p.summary}</p>
+                  </div>
+
+                  <footer class="work__foot">
+                    <div class="work__stack">
+                      {p.stack.map((t) => (
+                        <span class="chip">{t}</span>
+                      ))}
+                    </div>
+                    {p.links && (
+                      <div class="work__links">
+                        {p.links.map((l) => (
+                          <a class="ulink" href={l.href} target="_blank" rel="noopener">
+                            <Icon name={l.icon} size={15} />
+                            {l.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </footer>
+                </article>
+              );
+            })}
+          </>
+        ))
+      }
+      <div class="projects__end">
+        <span class="jp">続</span>
+        <p class="lead">{t.ui.projects.endLead}</p>
+        <Button label={t.ui.projects.all} href="https://github.com/DanielTambon?tab=repositories" lead="github" trail="external" external />
+      </div>
+    </div>
+    <div class="projects__progress" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<style>
+  .projects { position: relative; }
+  .projects__gate { width: 100%; display: grid; gap: 20px; }
+  .projects__gate-label { color: var(--bone); display: flex; gap: 10px; align-items: center; }
+  .projects__gate-label .jp { color: var(--shu); font-size: 18px; }
+  .projects__title { font-size: var(--fs-xl); line-height: 0.95; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45); }
+  .projects__gate-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
+  .projects__gate-row .lead { color: var(--bone); }
+
+  .projects__pin {
+    position: relative;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    border-top: 1px solid var(--line-soft);
+  }
+  .projects__track {
+    display: flex;
+    align-items: stretch;
+    gap: 22px;
+    width: max-content;
+    padding: calc(var(--nav-h) + 10px) var(--pad) 40px;
+  }
+
+  .projects__divider, .projects__end {
+    width: min(360px, 78vw);
+    display: grid;
+    align-content: center;
+    gap: 18px;
+    padding-right: 30px;
+  }
+  .projects__divider .jp, .projects__end .jp { font-size: clamp(3.4rem, 6vw, 5.4rem); color: var(--shu); line-height: 1; }
+  .projects__divider h3 { font-size: var(--fs-h2); }
+
+  .work {
+    width: min(440px, 82vw);
+    height: min(72vh, 680px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
+    transition: box-shadow 0.8s var(--ease-out);
+  }
+  .work:hover { box-shadow: 0 30px 80px var(--shadow), 0 0 60px rgba(217, 69, 43, 0.08); }
+  .work__top { display: flex; justify-content: space-between; align-items: center; }
+  .work__num { color: var(--shu); font-size: 15px; }
+
+  .work__visual {
+    position: relative;
+    height: 34%;
+    min-height: 150px;
+    border: 1px solid var(--line-soft);
+    background:
+      linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--ink);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  /* fluxo de nós */
+  .flow {
+    position: relative;
+    width: 74%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 6px; right: 6px; top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--shu), var(--lantern));
+    opacity: 0.6;
+  }
+  /* rótulos alternam acima e abaixo da linha para não se sobreporem */
+  .flow__node { position: relative; display: grid; justify-items: center; width: 0; }
+  .flow__node .mono {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 10px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10.5px;
+    color: var(--bone-dim);
+  }
+  .flow__node:nth-child(even) .mono { top: auto; bottom: calc(100% + 10px); }
+  .flow__dot {
+    width: 13px; height: 13px; border-radius: 4px;
+    background: var(--ink-3);
+    border: 1px solid var(--lantern);
+    animation: node 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--j) * 0.45s);
+  }
+  .flow__pulse {
+    position: absolute; left: 6px; top: calc(50% - 3px);
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--lantern);
+    box-shadow: 0 0 12px var(--lantern);
+    animation: pulse 3.2s var(--ease-io) infinite;
+  }
+  @keyframes pulse {
+    0% { left: 6px; opacity: 0; }
+    10% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: calc(100% - 12px); opacity: 0; }
+  }
+  @keyframes node {
+    0%, 100% { background: var(--ink-3); box-shadow: none; }
+    15% { background: var(--lantern); box-shadow: 0 0 14px var(--lantern); }
+    40% { background: var(--ink-3); box-shadow: none; }
+  }
+
+  .browser { width: 88%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transform: rotate(-2deg) translateY(8%); }
+  .browser__bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; background: var(--ink-3); border-bottom: 1px solid var(--line-soft); }
+  .browser__bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .browser__bar .mono { margin-left: 10px; font-size: 9px; }
+  .browser :global(img) { width: 100%; height: auto; }
+
+  .work__art { display: grid; justify-items: center; gap: 10px; }
+  .work__art .display { font-size: 6rem; line-height: 0.8; font-style: italic; color: var(--lantern); opacity: 0.9; }
+
+  .work__body { display: grid; gap: 8px; }
+  .work__title { font-size: clamp(1.7rem, 1.3rem + 1vw, 2.3rem); line-height: 1.02; }
+  .work__metric { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+  .work__metric strong { font-size: clamp(1.7rem, 1.4rem + 0.8vw, 2.1rem); line-height: 1; color: var(--lantern); }
+  .work__summary { color: var(--bone-dim); font-size: 15px; line-height: 1.55; }
+
+  .work__foot { margin-top: auto; display: grid; gap: 16px; }
+  .work__stack { display: flex; flex-wrap: wrap; gap: 6px; }
+  .work__links { display: flex; gap: 22px; }
+  .work__links a { display: inline-flex; gap: 8px; align-items: center; font-size: var(--fs-micro); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; transition: color 0.3s; }
+  .work__links a:hover { color: var(--lantern); }
+
+  .projects__progress { position: absolute; left: var(--pad); right: var(--pad); bottom: 26px; height: 1px; background: var(--line); }
+  .projects__progress span { display: block; height: 100%; background: var(--shu); transform-origin: 0 50%; transform: scaleX(0); }
+
+  @media (max-width: 960px) {
+    .projects__pin { height: auto; overflow: visible; }
+    .projects__track { flex-direction: column; width: 100%; padding-top: 60px; }
+    .work { width: 100%; height: auto; min-height: 0; }
+    .work__visual { height: 200px; }
+    .projects__divider, .projects__end { width: 100%; padding: 40px 0 10px; }
+    .projects__progress { display: none; }
+  }
+</style>
