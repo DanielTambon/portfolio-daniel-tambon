@@ -1,0 +1,550 @@
+/* =====================================================================
+   道 · Daniel Tambon: sistema visual
+   Sumi (tinta) + papel + vermelhão do torii + índigo "ai" (藍 = IA).
+   ===================================================================== */
+
+:root {
+  --ink: #07080a;
+  --ink-2: #0c0f13;
+  --ink-3: #12161b;
+  --bone: #ebe5d8;
+  --bone-dim: #b9b2a3;
+  --muted: #8a8578;
+  --fg: 235, 229, 216;      /* papel, em RGB para transparências */
+  --bg: 7, 8, 10;           /* sumi */
+  --glow: 243, 181, 98;     /* luz de lanterna */
+  --shadow: rgba(0, 0, 0, 0.5);
+  --paper: #ebe5d8;         /* sempre claro (selo, botões vermelhos) */
+  --line: rgba(var(--fg), 0.14);
+  --line-soft: rgba(var(--fg), 0.07);
+  --impact-bg: #15110d;
+  color-scheme: dark;
+
+  --shu: #d9452b;         /* vermelhão do torii */
+  --ember: #ff6b3d;
+  --lantern: #f3b562;     /* luz de lanterna */
+  --ai: #24406b;          /* índigo 藍 */
+  --ai-bright: #6b95d1;
+
+  --f-display: 'Instrument Serif', 'Times New Roman', serif;
+  --f-sans: 'Onest Variable', 'Onest', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --f-jp: 'Shippori Mincho', 'Yu Mincho', serif;
+
+  /* escala tipográfica: um só lugar para todos os tamanhos */
+  --fs-micro: 12px;                                          /* rótulos, mono */
+  --fs-small: 14px;
+  --fs-body: 16px;
+  --fs-lead: clamp(1.06rem, 0.98rem + 0.35vw, 1.28rem);
+  --fs-h4: clamp(1.4rem, 1.15rem + 0.8vw, 1.9rem);
+  --fs-h3: clamp(1.8rem, 1.35rem + 1.5vw, 2.75rem);
+  --fs-stat: clamp(2.2rem, 1.6rem + 2vw, 3.4rem);
+  --fs-statement: clamp(2.1rem, 1.4rem + 2.6vw, 4.2rem);
+  --fs-h2: clamp(2.6rem, 1.7rem + 3.4vw, 5.25rem);
+  --fs-xl: clamp(3rem, 1.8rem + 5.2vw, 7.5rem);
+  --fs-h1: clamp(4.25rem, 2rem + 10vw, 13.5rem);
+
+  --pad: clamp(20px, 3.6vw, 64px);
+  --nav-h: 76px;
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-ln: cubic-bezier(0.65, 0.05, 0, 1);
+}
+
+/* ---------------------------------------------------------------- tema claro
+   Papel washi e tinta sumi. As cenas noturnas (.night: hero, corte, portões, contato)
+   continuam escuras nos dois temas, como janelas abertas para a noite. */
+:root[data-theme='light'] {
+  --ink: #f3eee4;
+  --ink-2: #f7f2e8;  /* superfícies (cartões) ficam acima do papel, não abaixo */
+  --ink-3: #fdfbf6;
+  --bone: #1a1712;
+  --bone-dim: #4b453b;
+  --muted: #7b7365;
+  --fg: 26, 23, 18;
+  --bg: 243, 238, 228;
+  --glow: 176, 99, 26;
+  --shadow: rgba(70, 45, 20, 0.14);
+  --shu: #c43a20;
+  --lantern: #a85d16;
+  --impact-bg: #e9e0cf;
+  color-scheme: light;
+}
+.night,
+:root[data-theme='light'] .night {
+  --ink: #07080a;
+  --ink-2: #0c0f13;
+  --ink-3: #12161b;
+  --bone: #ebe5d8;
+  --bone-dim: #b9b2a3;
+  --muted: #8a8578;
+  --fg: 235, 229, 216;
+  --bg: 7, 8, 10;
+  --glow: 243, 181, 98;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shu: #d9452b;
+  --lantern: #f3b562;
+  color-scheme: dark;
+  color: var(--bone);
+}
+body { transition: background-color 0.6s, color 0.6s; }
+
+/* ---------------------------------------------------------------- acabamento do tema claro
+   Papel washi com luz quente, cartões em relevo e a noite "escorrendo" como tinta
+   nas bordas das cenas escuras (sem corte seco entre noite e papel). */
+:root[data-theme='light'] body {
+  background:
+    radial-gradient(90% 60% at 85% 0%, rgba(255, 252, 244, 0.9), transparent 60%),
+    radial-gradient(70% 50% at 0% 40%, rgba(232, 214, 186, 0.35), transparent 70%),
+    #f3eee4;
+}
+:root[data-theme='light'] :is(.why__card, .work, .journey__card, .stack__card, .node) {
+  border-color: rgba(120, 84, 40, 0.13);
+  background: linear-gradient(180deg, #fdfbf7, #f6f0e5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(80, 50, 20, 0.05),
+    0 26px 50px -32px rgba(80, 50, 20, 0.4);
+}
+:root[data-theme='light'] .grain { opacity: 0.045; mix-blend-mode: multiply; }
+:root[data-theme='light'] .method { background: linear-gradient(180deg, #efe8da, #f3eee4); }
+
+/* bordas de tinta: só no tema claro, nas cenas noturnas */
+:root[data-theme='light'] :is(.gate, .cut)::before,
+:root[data-theme='light'] .stack::after,
+:root[data-theme='light'] :is(.gate, .cut)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(70px, 12vh, 140px);
+  pointer-events: none;
+  z-index: 3;
+}
+:root[data-theme='light'] :is(.gate, .cut)::before {
+  bottom: 100%;
+  background: linear-gradient(180deg, rgba(10, 11, 14, 0) 0%, rgba(10, 11, 14, 0.18) 45%, rgba(10, 11, 14, 0.72) 85%, #0a0b0e 100%);
+}
+:root[data-theme='light'] :is(.gate, .cut)::after {
+  top: 100%;
+  background: linear-gradient(0deg, rgba(10, 11, 14, 0) 0%, rgba(10, 11, 14, 0.18) 45%, rgba(10, 11, 14, 0.72) 85%, #0a0b0e 100%);
+}
+/* o contato corta o que passa da borda: a tinta desce do fim do stack */
+:root[data-theme='light'] .stack { position: relative; }
+:root[data-theme='light'] .stack::after {
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(10, 11, 14, 0) 0%, rgba(10, 11, 14, 0.18) 45%, rgba(10, 11, 14, 0.72) 85%, #0a0b0e 100%);
+}
+/* o portão logo depois do hero já está na noite: sem borda entre os dois */
+:root[data-theme='light'] .about .gate::before { display: none; }
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; background: var(--ink); overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+.js body.is-loading { overflow: hidden; }
+html:not(.js) .preloader { display: none !important; }
+
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-weight: 400; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+::selection { background: var(--shu); color: var(--bone); }
+
+:focus-visible { outline: 1px solid var(--lantern); outline-offset: 4px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------------------------------------------------------------- tipografia */
+.label {
+  font-family: var(--f-sans);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--f-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.jp { font-family: var(--f-jp); font-weight: 500; }
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+.display i, .display em { font-style: italic; color: var(--lantern); }
+
+.h-sec { font-size: var(--fs-h2); }
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--bone-dim);
+  max-width: 46ch;
+}
+
+/* cabeçalho de seção: 一 / Sobre ———— texto à direita */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(40px, 7vh, 90px);
+}
+.sec-head .jp { color: var(--shu); font-size: 22px; line-height: 1; }
+.sec-head .label { color: var(--bone); }
+.sec-head .sec-head__aside { margin-left: auto; text-align: right; }
+
+/* ---------------------------------------------------------------- layout */
+.section { position: relative; padding: clamp(100px, 16vh, 180px) var(--pad); }
+.wrap { max-width: 1680px; margin: 0 auto; }
+
+/* ---------------------------------------------------------------- reveals */
+.js [data-rv] { opacity: 0; transform: translate3d(0, 28px, 0); }
+.js [data-rv='fade'] { transform: none; }
+.js .rv-in[data-rv], .no-motion [data-rv] { opacity: 1; transform: none; }
+[data-rv] { transition: opacity 1.1s var(--ease-out), transform 1.1s var(--ease-out); }
+
+.split-line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* ---------------------------------------------------------------- texto que rola (Lando) */
+.roll { display: inline-flex; overflow: hidden; vertical-align: top; line-height: 1.2; }
+.roll > span { display: block; position: relative; transition: transform 0.6s var(--ease-ln); }
+.roll > span::after {
+  content: attr(data-text);
+  position: absolute; left: 0; top: 100%;
+  color: var(--lantern);
+}
+a:hover .roll > span, button:hover .roll > span, .roll:hover > span { transform: translateY(-100%); }
+
+/* ---------------------------------------------------------------- botões
+   Hover: tinta que se espalha a partir do ponto de entrada do cursor, rótulo que rola,
+   seta que troca de lugar e um brilho de lâmina que atravessa o botão. */
+.btn {
+  --fill: var(--bone);
+  --ink-on-fill: var(--ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 22px 0 26px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
+}
+.btn__fill {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  z-index: -1;
+  width: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fill);
+  transform: translate(-50%, -50%);
+  transition: width 0.7s var(--ease-out);
+  pointer-events: none;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -40%;
+  width: 26%;
+  z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-24deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.btn:hover, .btn:focus-visible { color: var(--ink-on-fill); border-color: var(--fill); }
+.btn:hover .btn__fill, .btn:focus-visible .btn__fill { width: 280%; }
+.btn:hover::after { animation: blade 0.9s var(--ease-io) 0.12s; }
+@keyframes blade {
+  0% { opacity: 0; transform: skewX(-24deg) translateX(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-24deg) translateX(620%); }
+}
+.btn__label { display: inline-block; height: 1.25em; line-height: 1.25; overflow: hidden; }
+.btn__text { display: block; transition: transform 0.6s var(--ease-ln); }
+.btn__text::after { content: attr(data-text); display: block; }
+/* o texto tem duas linhas (original + cópia): sobe exatamente uma linha, nunca some */
+.btn:hover .btn__text, .btn:focus-visible .btn__text { transform: translateY(-50%); }
+.btn__icon { display: inline-grid; place-items: center; width: 18px; height: 18px; }
+.btn__swap { position: relative; display: inline-block; width: 16px; height: 16px; overflow: hidden; }
+.btn__swap .icon { position: absolute; inset: 0; transition: transform 0.6s var(--ease-ln); }
+.btn__swap .icon:last-child { transform: translateX(-160%); }
+.btn:hover .btn__swap .icon:first-child { transform: translateX(160%); }
+.btn:hover .btn__swap .icon:last-child { transform: none; }
+.btn--shu { background: var(--shu); border-color: var(--shu); color: var(--paper); }
+.btn--sm { height: 44px; padding: 0 18px 0 20px; }
+
+/* link com sublinhado que entra pela esquerda e sai pela direita */
+.ulink { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.ulink::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-ln);
+}
+.ulink:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* ---------------------------------------------------------------- cards vivos
+   .spot: luz de lanterna que segue o cursor e acende a borda (JS define --mx/--my). */
+.spot { position: relative; isolation: isolate; }
+.spot::before, .spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+.spot::before {
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--glow), 0.09), transparent 60%);
+}
+.spot::after {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--glow), 0.85), rgba(217, 69, 43, 0.35) 40%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spot:hover::before, .spot:hover::after { opacity: 1; }
+
+.chip {
+  display: inline-block;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--bone-dim);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- hanko (selo pessoal) */
+.hanko {
+  --size: 42px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 6px;
+  --mono-accent: #8e2614;
+  background: var(--shu);
+  color: var(--paper);
+  transform: rotate(-4deg);
+  flex: none;
+  filter: url(#stamp);
+}
+.hanko::after {
+  content: '';
+  position: absolute; inset: 3px;
+  border: 1px solid rgba(235, 229, 216, 0.4);
+  border-radius: 4px;
+}
+.hanko .monogram { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+/* ---------------------------------------------------------------- textura, cursor, progresso */
+.grain {
+  position: fixed; inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+.progress {
+  position: fixed; left: 0; right: 0; top: 0;
+  height: 2px; z-index: 120;
+  pointer-events: none;
+}
+.progress span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--shu), var(--lantern));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.cursor, .cursor-ring {
+  position: fixed; left: 0; top: 0;
+  z-index: 130;
+  pointer-events: none;
+  border-radius: 50%;
+  display: none;
+}
+.has-cursor .cursor, .has-cursor .cursor-ring { display: block; }
+.cursor { width: 6px; height: 6px; background: var(--lantern); }
+.cursor-ring {
+  width: 38px; height: 38px;
+  border: 1px solid rgba(var(--fg), 0.35);
+  transition: width 0.4s var(--ease-out), height 0.4s var(--ease-out), border-color 0.4s, background-color 0.4s;
+}
+.cursor-ring.is-active {
+  width: 72px; height: 72px;
+  border-color: var(--lantern);
+  background: rgba(var(--glow), 0.06);
+}
+
+/* ---------------------------------------------------------------- vídeo de rolagem */
+.scrub-video { width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
+
+/* moldura de pergaminho (kakemono) para os vídeos verticais */
+.kakemono {
+  position: relative;
+  padding: 18px 14px;
+  background: linear-gradient(180deg, #1a1512, #0f0c0a);
+  border: 1px solid rgba(var(--glow), 0.12);
+  box-shadow: 0 40px 120px var(--shadow);
+}
+.kakemono::before, .kakemono::after {
+  content: '';
+  position: absolute; left: -14px; right: -14px;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3a2a1e, #1c140e);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+.kakemono::before { top: -6px; }
+.kakemono::after { bottom: -6px; }
+.kakemono__frame { position: relative; overflow: hidden; aspect-ratio: 9 / 16; height: 100%; }
+.kakemono__frame::after {
+  content: '';
+  position: absolute; inset: 0;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.kakemono__cap {
+  position: absolute; left: 14px; right: 14px; bottom: -34px;
+  display: flex; justify-content: space-between;
+}
+
+/* ---------------------------------------------------------------- movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .grain { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------------------------------------------------------------- ícones sociais
+   Monocromáticos; no hover ganham a cor da marca e um anel de luz. */
+.icon { display: block; flex: none; }
+.socials { display: flex; flex-wrap: wrap; gap: 10px; }
+.socials a, .socials button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--bone-dim);
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.4s, border-color 0.4s, transform 0.5s var(--ease-out);
+}
+.socials a::before, .socials button::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--glow), 0.16), transparent 70%);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-out);
+}
+.socials a:hover, .socials button:hover { border-color: rgba(var(--glow), 0.5); transform: translateY(-3px); }
+.socials a:hover::before, .socials button:hover::before { transform: scale(1.4); }
+.socials a .icon, .socials button .icon { transition: transform 0.5s var(--ease-out), color 0.4s, filter 0.4s; }
+.socials a:hover .icon, .socials button:hover .icon {
+  color: var(--brand, var(--lantern));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--brand, var(--lantern)) 70%, transparent));
+  transform: scale(1.12) rotate(-6deg);
+}
+
+/* ---------------------------------------------------------------- acessibilidade */
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--shu);
+  color: var(--paper);
+  transform: translateY(-200%);
+  transition: transform 0.3s;
+}
+.skip:focus { transform: none; }
+
+/* ---------------------------------------------------------------- japonês
+   As fontes latinas não têm kana/kanji: o japonês cai no Shippori Mincho (títulos)
+   e nas fontes do sistema (texto). Itálico e caixa alta não existem em japonês. */
+:lang(ja) {
+  --f-display: 'Instrument Serif', 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --f-sans: 'Onest Variable', 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif;
+}
+:lang(ja) body { line-height: 1.8; word-break: auto-phrase; line-break: strict; }
+:lang(ja) .display { letter-spacing: 0.02em; line-height: 1.2; font-weight: 500; }
+:lang(ja) .display i, :lang(ja) .display em { font-style: normal; }
+:lang(ja) .label { letter-spacing: 0.12em; }
+
+/* tema claro: grão e sombras mais leves */
+:root[data-theme='light'] .grain { opacity: 0.05; }
+:root[data-theme='light'] .hanko { filter: url(#stamp) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.05)); }
+
+/* troca de tema suave (só durante a troca, para não pesar o resto) */
+.theme-switching, .theme-switching * { transition: background-color 0.6s var(--ease-out), color 0.6s var(--ease-out), border-color 0.6s var(--ease-out) !important; }
+
+/* troca de tema com a tinta se espalhando a partir do botão (View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

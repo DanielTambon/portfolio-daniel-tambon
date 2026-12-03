@@ -1,0 +1,14 @@
+---
+// Selo pessoal (hanko): o monograma da katana dentro de um carimbo vermelhão.
+import Monogram from './Monogram.astro';
+
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 42, class: className = '' } = Astro.props;
+---
+
+<span class:list={['hanko', className]} style={`--size:${size}px`} aria-hidden="true">
+  <Monogram size={Math.round(size * 0.9)} />
+</span>

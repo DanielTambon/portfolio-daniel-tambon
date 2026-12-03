@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../data/icons';
+
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'ghost' | 'shu';
+  size?: 'md' | 'sm';
+  /** ícone de marca à esquerda (ex.: whatsapp) */
+  lead?: IconName;
+  /** ícone que troca de lugar no hover, à direita */
+  trail?: IconName | null;
+  external?: boolean;
+  class?: string;
+  [attr: `data-${string}`]: string | undefined;
+}
+
+const {
+  label,
+  href,
+  variant = 'ghost',
+  size = 'md',
+  lead,
+  trail = 'arrow',
+  external = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href ? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) } : { type: 'button' as const };
+---
+
+<Tag
+  class:list={['btn', variant === 'shu' && 'btn--shu', size === 'sm' && 'btn--sm', className]}
+  data-btn
+  {...linkAttrs}
+  {...rest}
+>
+  <span class="btn__fill" aria-hidden="true"></span>
+  {lead && <span class="btn__icon"><Icon name={lead} size={17} /></span>}
+  <span class="btn__label"><span class="btn__text" data-text={label}>{label}</span></span>
+  {
+    trail && (
+      <span class="btn__swap" aria-hidden="true">
+        <Icon name={trail} size={16} />
+        <Icon name={trail} size={16} />
+      </span>
+    )
+  }
+</Tag>
