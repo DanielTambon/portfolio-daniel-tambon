@@ -1,0 +1,245 @@
+---
+// 斬 · O corte: o samurai corta o trabalho manual ao meio.
+// Se existirem public/media/samurai-wide.mp4 (16:9) e samurai-tall.mp4 (9:16), o vídeo entra
+// sozinho no lugar da katana desenhada. SAMURAI_CUT_AT = momento do golpe no vídeo (0 a 1).
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
+const pains = t.ui.cut.pains;
+const samuraiFiles = Object.keys(import.meta.glob('/public/media/samurai-*.mp4'));
+const hasSamurai = samuraiFiles.some((f) => f.endsWith('samurai-wide.mp4'));
+const hasSamuraiTall = samuraiFiles.some((f) => f.endsWith('samurai-tall.mp4'));
+const SAMURAI_CUT_AT = 0.67;
+// amarração do cabo (tsuka-ito): losangos ao longo do cabo
+const wraps = Array.from({ length: 9 }, (_, i) => 34 + i * 24);
+---
+
+<section
+  class:list={['cut night', hasSamurai && 'cut--samurai']}
+  id="corte"
+  aria-labelledby="cut-title"
+  data-section="corte"
+  data-jp="斬"
+  data-label={t.ui.cut.label}
+>
+  <div class="cut__stage">
+    {
+      hasSamurai ? (
+        <video
+          class="cut__samurai scrub-video"
+          data-src-wide="/media/samurai-wide.mp4"
+          data-src-tall={hasSamuraiTall ? '/media/samurai-tall.mp4' : '/media/samurai-wide.mp4'}
+          data-cut-at={SAMURAI_CUT_AT}
+          data-has-tall={hasSamuraiTall ? '' : undefined}
+          poster="/media/samurai-wide-start.webp"
+          muted
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        />
+      ) : (
+        <div class="cut__moon" aria-hidden="true" />
+      )
+    }
+    {hasSamurai && <div class="cut__shade" aria-hidden="true" />}
+    <canvas class="cut__wind" aria-hidden="true"></canvas>
+
+    <p class="cut__tag mono" aria-hidden="true">{t.ui.cut.tag}</p>
+
+    <div class="cut__before" aria-hidden="true">
+      {
+        ['top', 'bottom'].map((half) => (
+          <div class={`cut__half cut__half--${half}`}>
+            <div class="cut__words display">
+              {pains.map((p, i) => (
+                <span class:list={[i === 1 && 'cut__mid']}>{p}</span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <svg class="cut__slash" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <line class="cut__slash-glow" x1="-40" y1={hasSamurai ? 375 : 625} x2="1040" y2={hasSamurai ? 625 : 375}></line>
+      <line class="cut__slash-core" x1="-40" y1={hasSamurai ? 375 : 625} x2="1040" y2={hasSamurai ? 625 : 375}></line>
+    </svg>
+
+    <div class="cut__katana" aria-hidden="true">
+      <svg viewBox="0 0 1000 80">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4f6f7"></stop>
+            <stop offset="0.45" stop-color="#c3c9cd"></stop>
+            <stop offset="1" stop-color="#7d858a"></stop>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="27" width="18" height="28" rx="5" fill="#3a2e22"></rect>
+        <rect x="22" y="29" width="232" height="24" rx="7" fill="#17181a" stroke="#3a3530"></rect>
+        {wraps.map((x) => <path d={`M${x} 31 l11 10 -11 10 -11 -10z`} fill="#b9b2a3" opacity="0.55"></path>)}
+        <ellipse cx="264" cy="41" rx="9" ry="31" fill="#241f1b" stroke="#c9a24a" stroke-width="1.5"></ellipse>
+        <rect x="272" y="31" width="20" height="21" rx="2" fill="#c9a24a"></rect>
+        <path d="M292 31 Q640 21 958 9 L994 13 Q978 25 957 29 Q640 43 292 52 Z" fill="url(#steel)"></path>
+        <path
+          d="M300 46 Q330 42 360 45 T420 44 T480 43 T540 42 T600 40 T660 39 T720 37 T780 35 T840 33 T900 31 T955 27"
+          fill="none"
+          stroke="#ffffff"
+          stroke-opacity="0.7"
+          stroke-width="1.6"></path>
+        <path d="M292 33 Q640 24 958 11" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <div class="cut__flash" aria-hidden="true"></div>
+
+    <div class="cut__after">
+      <span class="jp cut__kanji" aria-hidden="true">斬</span>
+      <h2 id="cut-title" class="display cut__title">
+        <span class="split-line"><span>{t.ui.cut.title[0]}</span></span>
+        <span class="split-line"><span><i>{t.ui.cut.title[1]}</i></span></span>
+      </h2>
+      <p class="lead cut__lead">{t.ui.cut.lead}</p>
+    </div>
+
+    <p class="cut__hint label" aria-hidden="true">{t.ui.cut.hint}</p>
+  </div>
+</section>
+
+<style>
+  .cut { position: relative; }
+  .cut__stage {
+    --cut-angle: -9deg;
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 50% at 72% 26%, rgba(107, 149, 209, 0.16), transparent 70%),
+      linear-gradient(180deg, #05070b 0%, var(--ink) 60%, #0b0806 100%);
+  }
+  .cut__moon {
+    position: absolute;
+    left: 72%;
+    top: 26%;
+    width: clamp(120px, 16vmin, 220px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 40% 40%, #f4efe4, #cfc8b8 60%, #a9a291);
+    box-shadow: 0 0 80px 20px rgba(235, 229, 216, 0.12), 0 0 240px 60px rgba(107, 149, 209, 0.12);
+    opacity: 0.85;
+  }
+  .cut__wind { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cut__samurai { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 50%; }
+  @media (min-aspect-ratio: 1/1) {
+    .cut__samurai { object-position: 50% 50%; }
+  }
+  /* sombra para o texto: escurece o lado vazio da cena (deitada) ou o centro (em pé) */
+  .cut__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(5, 7, 11, 0.6) 0%, rgba(5, 7, 11, 0.35) 45%, transparent 70%),
+      linear-gradient(180deg, rgba(5, 7, 11, 0.4) 0%, transparent 25%, transparent 75%, rgba(5, 7, 11, 0.55) 100%);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .cut__shade {
+      background: linear-gradient(180deg, transparent 55%, rgba(5, 7, 11, 0.55) 100%);
+    }
+  }
+  /* com o samurai: o corte desce para a direita, como a lâmina.
+     --cy é a altura do corte (centro da linha); no celular o texto sobe para o céu */
+  .cut--samurai .cut__stage { --cy: 50svh; }
+  .cut--samurai .cut__half--top { clip-path: polygon(0 0, 100% 0, 100% calc(var(--cy) + 11.6svh), 0 calc(var(--cy) - 11.6svh)); }
+  .cut--samurai .cut__half--bottom { clip-path: polygon(0 calc(var(--cy) - 11.6svh), 100% calc(var(--cy) + 11.6svh), 100% 100%, 0 100%); }
+  .cut--samurai .cut__words { position: relative; top: calc(var(--cy) - 50svh); }
+  .cut--samurai .cut__slash { transform: translateY(calc(var(--cy) - 50svh)); }
+
+  /* tela em pé: céu em cima (texto), samurai embaixo, sem emenda entre os dois */
+  @media (max-aspect-ratio: 1/1) {
+    .cut--samurai .cut__stage {
+      --cy: 30svh;
+      background: linear-gradient(180deg, #04060a 0%, #0a1018 38%, #101924 60%, #0b0f15 100%);
+    }
+    .cut--samurai .cut__samurai {
+      top: auto;
+      height: 66%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 26%);
+    }
+    .cut--samurai .cut__flash { background: radial-gradient(90% 30% at 50% 30%, rgba(255, 248, 235, 0.85), rgba(243, 181, 98, 0.22) 45%, transparent 75%); }
+    .cut--samurai .cut__after { place-content: start center; padding-top: calc(var(--nav-h) + 6svh); gap: 16px; }
+    .cut--samurai .cut__kanji { font-size: clamp(3rem, 14vw, 4.5rem); }
+  }
+  @media (min-aspect-ratio: 1/1) {
+    /* deitada: o samurai ocupa a direita; as palavras ficam no espaço vazio da esquerda */
+    .cut--samurai .cut__half, .cut--samurai .cut__after { padding-right: 36vw; }
+    .cut--samurai .cut__flash { background: radial-gradient(60% 40% at 34% 50%, rgba(255, 248, 235, 0.85), rgba(243, 181, 98, 0.22) 45%, transparent 75%); }
+    .cut--samurai .cut__hint { left: 32%; }
+  }
+  .cut--samurai .cut__katana { display: none; }
+  .cut--samurai .cut__words { text-shadow: 0 4px 40px rgba(0, 0, 0, 0.6); }
+
+  .cut__tag { position: absolute; top: calc(var(--nav-h) + 18px); left: var(--pad); color: var(--bone-dim); }
+  .cut__hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: var(--bone-dim); }
+
+  .cut__before, .cut__half { position: absolute; inset: 0; }
+  .cut__half { display: grid; place-items: center; will-change: transform, opacity; }
+  .cut__half--top { clip-path: polygon(0 0, 100% 0, 100% 38.4%, 0 61.6%); }
+  .cut__half--bottom { clip-path: polygon(0 61.6%, 100% 38.4%, 100% 100%, 0 100%); }
+  .cut__words {
+    display: grid;
+    justify-items: center;
+    font-size: var(--fs-xl);
+    line-height: 0.98;
+    text-align: center;
+    color: var(--bone);
+  }
+  .cut__words .cut__mid { font-style: italic; color: var(--lantern); }
+
+  /* o risco é revelado da esquerda para a direita, colado na ponta da lâmina (JS) */
+  .cut__slash { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; clip-path: inset(0 100% 0 0); }
+  .cut__slash line { vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .cut__slash-glow { stroke: rgba(243, 181, 98, 0.55); stroke-width: 14; filter: blur(6px); }
+  .cut__slash-core { stroke: #fffaf0; stroke-width: 2.5; }
+
+  .cut__katana {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(78vw, 1100px);
+    transform: translate(-50%, -50%) rotate(var(--cut-angle)) translateX(var(--kx, -140vw));
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25));
+    pointer-events: none;
+  }
+  .cut__katana svg { width: 100%; height: auto; }
+
+  .cut__flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 40% at 50% 50%, rgba(255, 248, 235, 0.9), rgba(243, 181, 98, 0.25) 45%, transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  .cut__after {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 22px;
+    padding: 0 var(--pad);
+    text-align: center;
+  }
+  .cut__kanji { font-size: clamp(4rem, 9vw, 8rem); line-height: 1; color: var(--shu); }
+  .cut__title { font-size: var(--fs-xl); line-height: 0.95; }
+  .cut__title > span, .cut__title > span > span { display: block; }
+  .cut__lead { max-width: 52ch; margin: 0 auto; }
+
+  /* sem JS ou com movimento reduzido: só o resultado do corte */
+  html:not(.js) .cut__before, .no-motion .cut__before,
+  html:not(.js) .cut__katana, .no-motion .cut__katana,
+  html:not(.js) .cut__hint, .no-motion .cut__hint,
+  html:not(.js) .cut__slash, .no-motion .cut__slash { display: none; }
+</style>
