@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# arquivos brutos e de referência (ficam só na máquina; o site usa as versões de public/media)
+src/assets/*.mp4
+src/assets/*_2K.jpg
+src/assets/Daniel Tambon Curr*.jpg
+src/assets/*-design-system/
